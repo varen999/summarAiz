@@ -8,14 +8,6 @@ Built with React, FastAPI, Python, and Ollama, it brings document processing and
 
 ---
 
-## Project Status
-
-**Current Version:** v1.0.0
-
-summarAIz is actively being developed. The current release supports local AI-powered document summarization using Qwen 2.5 7B and Ollama.
-
-Contributions, suggestions, and improvements are welcome!
-
 ## Features
 
 - **Multiple document formats:** Upload PDF, DOCX, TXT, Markdown, XLSX, XLSM, CSV, PPTX, HTML, JSON, XML, and RTF files.
