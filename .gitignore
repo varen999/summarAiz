@@ -1,0 +1,21 @@
+.venv/
+venv/
+node_modules/
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite
+*.sqlite3
+backend/uploads/
+backend/exports/
+dist/
+.DS_Store
+
+summaraiz-final.zip
+
+# Local build and backup files
+work/
+summaraiz-final.zip

@@ -1,0 +1,31 @@
+summarAIz Backend Upgrade — apply instructions
+
+This is a backend-only replacement. It does not include your SQLite database,
+uploads, exports, virtual environment, frontend, or .env file.
+
+1. Stop both servers with Ctrl+C.
+2. Make a backup copy of your existing backend folder.
+3. Extract this ZIP. It contains backend/app and backend/tests.
+4. Copy the extracted backend folder into your project root:
+   C:\Users\varen\Downloads\summaraiz
+   Allow Windows to replace matching files.
+5. Do not replace or delete backend/summaraiz.db, backend/uploads, backend/exports,
+   your .venv, frontend, or .env.
+6. Restart from the project root:
+   .\run_backend.bat
+   and in another terminal:
+   .\run_frontend.bat
+
+Changes:
+- All three summary modes now use the same hierarchical flow:
+  source chunks -> recursive reduction -> one final synthesis.
+- Medium and Detailed no longer simply concatenate chunk-level summaries.
+- Generation uses max_new_tokens/min_new_tokens without conflicting inherited
+  max_length/min_length defaults.
+- Detected source equations are retained in a Mathematical expressions section.
+
+Notes:
+- The engine still uses the configured BART model. This upgrade improves
+  orchestration and formula retention; it does not claim BART has become a
+  domain-specialist model.
+- The frontend and API routes are intentionally unchanged.

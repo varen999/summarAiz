@@ -1,0 +1,40 @@
+summarAIz — Ollama model integration
+
+This backend-only update switches the default summary provider to local Ollama:
+qwen2.5:7b. The existing BART path remains available as a fallback provider.
+
+APPLY
+1. Stop both app servers with Ctrl+C.
+2. Back up your existing backend folder.
+3. Extract this ZIP.
+4. Copy the extracted backend folder into C:\Users\varen\Downloads\summaraiz,
+   choosing Replace files.
+5. Preserve your existing database, uploads, exports, .env, .venv and frontend.
+6. Ensure the Ollama desktop app is running.
+7. Restart run_backend.bat and run_frontend.bat.
+
+OPTIONAL .env SETTINGS
+SUMMARY_PROVIDER=ollama
+OLLAMA_HOST=http://127.0.0.1:11434
+OLLAMA_MODEL=qwen2.5:7b
+OLLAMA_NUM_CTX=6144
+OLLAMA_TIMEOUT=900
+OLLAMA_TEMPERATURE=0.15
+ALLOW_EXTRACTIVE_FALLBACK=0
+
+The application defaults to these Ollama settings even if no .env values are set.
+To return to BART, set SUMMARY_PROVIDER=bart in the project-root .env and restart.
+
+WHAT CHANGED
+- Uses Ollama's local /api/chat endpoint; no hosted inference API.
+- Splits documents at paragraph/sentence boundaries and processes all chunks.
+- Creates chunk summaries, recursively reduces them, then writes one final summary.
+- Different prompts and output budgets are used for Short, Medium and Detailed.
+- Retains the existing equation extraction section.
+- Leaves routes, database, parsers, exports and frontend untouched.
+
+NOTES
+- This is a code integration, not a measured GPU performance or quality benchmark.
+- Ollama manages GPU placement. On an 8 GB GPU, performance depends on context size,
+  other GPU workloads and available system RAM.
+- Very long documents may take several minutes because each chunk is processed locally.
