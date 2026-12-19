@@ -207,3 +207,11 @@ GitHub: https://github.com/varen999
 ---
 
 *Built as a project exploring local AI, document understanding, and intelligent information extraction.*
+
+## Project Status
+
+**Current Version:** v1.0.0
+
+summarAIz is actively being developed. The current release supports local AI-powered document summarization using Qwen 2.5 7B and Ollama.
+
+Contributions, suggestions, and improvements are welcome!
