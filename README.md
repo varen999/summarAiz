@@ -1,88 +1,209 @@
-# summarAIz — Turn information into knowledge
+# summarAIz
 
-A local-first document summarization and knowledge extraction workspace. This release includes a React/Vite UI and FastAPI backend.
+### Turn information into knowledge.
 
-## Features in this release
-- Upload multiple PDF, DOCX, TXT, Markdown, XLSX/XLSM, CSV, PPTX, HTML, JSON, XML and RTF files.
-- Extract text while retaining basic source structure (PDF page labels, presentation slide labels, workbook sheet labels, and document tables).
-- Paste text directly.
-- Generate short, medium and detailed summaries. The default summarizer is a lightweight extractive baseline, so the app works without downloading a model.
-- Optional Hugging Face BART summarization (see AI model section).
-- Generate study notes with key points, definition-like sentences and important terms.
-- Ask questions against a selected document and see matching source excerpts. This is lexical retrieval, not a guaranteed generative answer.
-- Save document history locally in SQLite.
-- Export summaries and source text to TXT, Markdown, DOCX and PDF.
-- Emerald/dark pixel-inspired interface.
+**summarAIz** is a local-first AI document summarization workspace that transforms lengthy documents into clear, structured summaries using locally running language models.
+
+Built with React, FastAPI, Python, and Ollama, it brings document processing and AI-powered summarization together without depending on a hosted AI API.
+
+---
+
+## Features
+
+- **Multiple document formats:** Upload PDF, DOCX, TXT, Markdown, XLSX, XLSM, CSV, PPTX, HTML, JSON, XML, and RTF files.
+- **AI-powered summarization:** Generate Short, Medium, and Detailed summaries.
+- **Local AI inference:** Run Qwen 2.5 7B through Ollama on your own machine.
+- **Hierarchical summarization:** Process long documents in chunks and progressively combine the results.
+- **Structure-aware extraction:** Preserve useful document structure, including PDF page labels, presentation slides, spreadsheet sheets, and tables.
+- **Mathematical expression preservation:** Retain extracted mathematical expressions in the generated summary.
+- **Document history:** Store processed documents and summaries locally using SQLite.
+- **Export options:** Export summaries as TXT, Markdown, DOCX, and PDF.
+
+## Tech Stack
+
+| Component | Technology |
+|---|---|
+| Frontend | React, Vite, JavaScript |
+| Backend | Python, FastAPI |
+| AI model | Qwen 2.5 7B |
+| Model runtime | Ollama |
+| Document processing | PyMuPDF, python-docx, openpyxl, python-pptx |
+| Database | SQLite |
+| API communication | REST |
+
+## Architecture
+
+```text
+                 summarAIz
+                     |
+          +----------+----------+
+          |                     |
+       Frontend              Backend
+      React + Vite            FastAPI
+          |                     |
+          |              Document Parser
+          |                     |
+          |              Text Extraction
+          |                     |
+          |              Chunk Processing
+          |                     |
+          |              Ollama API
+          |                     |
+          |               Qwen 2.5 7B
+          |                     |
+          |              Summary Generation
+          |                     |
+          +----------+----------+
+                     |
+              SQLite Database
+                     |
+              Export Summaries
+```
 
 ## Requirements
+
 - Windows 10/11
-- Python 3.10–3.12 recommended
-- Node.js 18 or newer (npm included)
-- Internet connection for installing packages and optional model download
+- Python 3.10 or newer (use a version supported by the project dependencies)
+- Node.js and npm
+- Ollama
+- Sufficient RAM and available disk space for the selected model
 
-## Quick start (Windows)
-1. Extract this ZIP to a folder, e.g. `C:\Users\YOUR_NAME\Projects\summarAIz`.
-2. Install Python and Node.js if not already installed.
-3. Double-click `setup_windows.bat` and wait for installation to finish.
-4. Double-click `run_backend.bat`. Keep its window open.
-5. Double-click `run_frontend.bat`. Keep its window open.
-6. Open http://localhost:5173 in your browser.
-7. API documentation is available at http://127.0.0.1:8000/docs.
+## Installation and Setup
 
-If Windows blocks a script, open PowerShell in the project folder and run:
+### 1. Clone the repository
+
 ```powershell
-py -3 -m venv .venv
-.venv\Scripts\python.exe -m pip install --upgrade pip
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-cd frontend
-npm.cmd install
-npm.cmd run dev
+git clone https://github.com/varen999/summarAiz.git
+cd summarAiz
 ```
-Run the backend in a second PowerShell window from the project root:
+
+### 2. Set up the application
+
+Run:
+
 ```powershell
-.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --reload --host 127.0.0.1 --port 8000
+.\setup_windows.bat
 ```
 
-## Optional BART model
-The default extractive summarizer is intentionally enabled out of the box. To enable BART, create a `.env` file in the project root (copy `.env.example`) and set `USE_BART=1`. The first summary request downloads `facebook/bart-large-cnn`, which is several GB including model dependencies and may use substantial memory. This initial implementation runs the model on CPU for broad compatibility. GPU/CUDA acceleration is not enabled by default. Set `USE_BART=0` to return to the lightweight summarizer.
+This prepares the Python environment and installs the project dependencies.
 
-## Supported file formats and limitations
-| Format | Support | Notes |
-|---|---|---|
-| PDF | Yes | Text PDFs via PyMuPDF; scanned image-only PDFs need OCR and are not OCR-processed in this release. |
-| DOCX | Yes | Paragraphs and tables. |
-| XLSX / XLSM | Yes | Workbook sheets and cell values. |
-| PPTX | Yes | Slide text and tables. |
-| TXT / MD / CSV / HTML / JSON / XML / RTF | Yes | Text extraction. |
-| Legacy DOC / XLS / PPT | Not direct | Convert to DOCX/XLSX/PPTX first. |
-| Images / EPUB | Not included | OCR and EPUB support are future extensions. |
+### 3. Install Ollama and download the model
 
-## Project structure
-```text
-summarAIz/
-├── backend/app/       # FastAPI, parsers, summarization, SQLite
-├── frontend/src/      # React workspace UI
-├── requirements.txt
-├── setup_windows.bat
-├── run_backend.bat
-├── run_frontend.bat
-└── README.md
-```
+Install Ollama from:
 
-## GitHub upload
-Create an empty GitHub repository named `summarAIz`, then from this folder run:
+https://ollama.com/
+
+Then run:
+
 ```powershell
-git init
-git add .
-git commit -m "Initial commit - summarAIz"
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/summarAIz.git
-git push -u origin main
+ollama pull qwen2.5:7b
 ```
-The `.gitignore` excludes virtual environments, local databases, uploads, exports, secrets and model files. Never commit API keys or private documents.
 
-## Privacy and security
-This app is designed for local use. Uploaded files are parsed and stored as extracted text in a local SQLite database. It does not authenticate users or provide multi-user isolation. Do not expose the development server to the public internet or upload confidential documents to a shared machine.
+### 4. Configure environment variables
 
-## Current release scope
-This is a complete runnable foundation, not a production-grade enterprise document AI system. The summarizer and Q&A are baseline implementations; Q&A uses keyword overlap and source excerpts, not a vector database/RAG generation model. OCR, FAISS embeddings, asynchronous job queues, multi-document synthesis, advanced formula/chart understanding, user accounts, and cloud deployment are not included yet.
+Create a `.env` file in the project root using `.env.example` as a reference.
+
+The default configuration uses:
+
+```env
+SUMMARY_PROVIDER=ollama
+OLLAMA_MODEL=qwen2.5:7b
+OLLAMA_HOST=http://127.0.0.1:11434
+OLLAMA_NUM_CTX=6144
+OLLAMA_TIMEOUT=900
+OLLAMA_TEMPERATURE=0.15
+ALLOW_EXTRACTIVE_FALLBACK=0
+```
+
+### 5. Start the backend
+
+From the project root:
+
+```powershell
+.\run_backend.bat
+```
+
+### 6. Start the frontend
+
+Open another terminal in the project root:
+
+```powershell
+.\run_frontend.bat
+```
+
+### 7. Open summarAIz
+
+Visit:
+
+**http://localhost:5173**
+
+The backend API documentation is available at:
+
+**http://127.0.0.1:8000/docs**
+
+## How Summarization Works
+
+summarAIz uses a hierarchical summarization pipeline:
+
+1. **Document extraction:** Extract text and useful structural information from the uploaded document.
+2. **Chunking:** Divide long documents into manageable text segments.
+3. **Chunk summarization:** Generate an initial summary for each segment using Qwen 2.5.
+4. **Hierarchical reduction:** Combine intermediate summaries to preserve information across the document.
+5. **Final synthesis:** Generate the requested Short, Medium, or Detailed summary.
+6. **Export:** Save the generated summary in the preferred format.
+
+## Supported File Formats
+
+| Format | Support |
+|---|---|
+| PDF | Text extraction |
+| DOCX | Paragraphs and tables |
+| XLSX / XLSM | Workbook sheets and cell values |
+| PPTX | Slide text and tables |
+| TXT / MD | Text extraction |
+| CSV | Tabular data |
+| HTML | Text and structural extraction |
+| JSON / XML | Structured text extraction |
+| RTF | Text extraction |
+
+**Note:** Scanned image-only PDFs require OCR, which is not included in the current implementation. Legacy DOC, XLS, and PPT files should be converted to their modern formats first.
+
+## Privacy
+
+summarAIz is designed for local use.
+
+- Document processing runs on your machine.
+- AI inference uses your locally running Ollama instance.
+- Document history is stored in a local SQLite database.
+- No hosted AI API is required for the default summarization workflow.
+
+The application does not currently provide user authentication or multi-user isolation. Avoid exposing the development server publicly or processing confidential documents on shared machines.
+
+## Current Limitations
+
+- Scanned PDF OCR is not currently supported.
+- Summary quality depends on the selected model and document structure.
+- Complex charts, diagrams, and visual layouts may not be fully understood from extracted text.
+- Large documents can require significant memory and processing time.
+- The current application is intended for local use, not production multi-user deployment.
+
+## Future Improvements
+
+- OCR support for scanned documents.
+- Improved extraction of tables, equations, and diagrams.
+- Semantic search and retrieval-augmented generation.
+- Cross-document summarization.
+- Advanced document analytics.
+- User authentication and cloud deployment.
+
+---
+
+## Author
+
+**Varenya**
+
+GitHub: https://github.com/varen999
+
+---
+
+*Built as a project exploring local AI, document understanding, and intelligent information extraction.*
